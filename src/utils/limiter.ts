@@ -26,10 +26,14 @@ export const parseHostConcurrency = (value: string | undefined): number => {
 
 type HostState = { limit: LimitFunction; pausedUntil: number };
 
-/** Waits until the pause of the host ends (a pause can be extended while waiting) */
-const waitForPause = async (state: HostState) => {
-  while (state.pausedUntil > Date.now()) {
-    await sleep(state.pausedUntil - Date.now());
+/** Waits until none of the hosts are paused (a pause can be extended while waiting) */
+const waitForPause = async (...states: HostState[]) => {
+  for (;;) {
+    const remaining = Math.max(0, ...states.map((state) => state.pausedUntil - Date.now()));
+    if (remaining <= 0) {
+      return;
+    }
+    await sleep(remaining);
   }
 };
 
@@ -71,14 +75,14 @@ export class HostLimiter {
   }
 
   /**
-   * Waits until the URL's host is no longer paused, without taking a slot. For requests that are not limited per host
+   * Waits until none of the URLs' hosts are paused, without taking a slot. For requests that are not limited per host
    * but should still back off (Playwright navigations).
    */
-  async waitUntilResumed(url: string): Promise<void> {
-    const state = this.getHost(url);
-    if (state) {
-      await waitForPause(state);
-    }
+  async waitUntilResumed(...urls: string[]): Promise<void> {
+    const states = urls
+      .map((url) => this.getHost(url))
+      .filter((state): state is HostState => state !== undefined);
+    await waitForPause(...states);
   }
 
   /** Pauses new requests to the URL's host for `ms` milliseconds */

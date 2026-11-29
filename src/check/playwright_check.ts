@@ -158,16 +158,13 @@ export async function checkUrlsOnPageWithPlaywright(
   }
 
   const hostLimiter = getHostLimiter();
-  // After a redirect failure, wait for the failing final host first, then `firstUrl`'s host before navigating again
+  // After a redirect failure, wait until both the failing final host and `firstUrl`'s host are resumed
   let pausedUrl: string | undefined;
   const retries = { "rate-limited": 0, "server-error": 0 };
   for (;;) {
     // Back off while the host is paused (after a server error or a 429 of this or another check), before taking a
     // page slot, so the other checks keep the browser busy in the meantime
-    if (pausedUrl !== undefined && pausedUrl !== firstUrl) {
-      await hostLimiter.waitUntilResumed(pausedUrl);
-    }
-    await hostLimiter.waitUntilResumed(firstUrl);
+    await hostLimiter.waitUntilResumed(...(pausedUrl ? [firstUrl, pausedUrl] : [firstUrl]));
     const outcome = await navigateAndCheck(urls, retries);
     if (outcome instanceof Map) {
       return outcome;
