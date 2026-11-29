@@ -956,6 +956,26 @@ describe("server errors (502, 503, 504)", () => {
     expect(playwrightState.visited).toEqual([url, url]);
     expect(took).toBe(2000);
   });
+
+  it("Playwright: redirect retry also waits if the starting host is paused during backoff", async () => {
+    const url = "https://short.example.com/x";
+    const final = "https://busy.example.com/page";
+    playwrightState.finalUrlByUrl = { [url]: final };
+    playwrightState.statuses = [503];
+
+    const { result, took } = await withFakeTimers(async () => {
+      const limiter = getHostLimiter();
+      const checked = checkLinkWithPlaywright(url);
+      // Let attempt 1 fail with 503 on `final` (2s backoff), then pause `url`'s host for 5s
+      await vi.advanceTimersByTimeAsync(1);
+      limiter.pause(url, 5000);
+      return checked;
+    });
+
+    expect(result).toEqual({ ok: true, status: 200, redirectedTo: final });
+    expect(playwrightState.visited).toEqual([url, url]);
+    expect(took).toBe(5001);
+  });
 });
 
 describe("checkLinks() per-host limit", () => {
