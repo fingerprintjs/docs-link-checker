@@ -1,5 +1,5 @@
-onlyBuiltDependencies:
-  - esbuild
+allowBuilds:
+  esbuild: true
 
 overrides:
   # eslint-plugin-sonarjs 4.2.2 (latest) pins minimatch ^10.2.6, and GHSA-g3hv-75wg-m249 has no 10.x fix.
