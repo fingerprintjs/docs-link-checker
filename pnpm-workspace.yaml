@@ -1,7 +1,8 @@
-onlyBuiltDependencies:
-  - esbuild
+allowBuilds:
+  esbuild: true
 
 overrides:
-  # eslint-plugin-sonarjs 4.2.2 (latest) pins minimatch ^10.2.6, and GHSA-g3hv-75wg-m249 has no 10.x fix.
-  # Drop once sonarjs moves to minimatch 11.
-  minimatch: ^11.0.1
+  # eslint-plugin-sonarjs pins minimatch ^10.2.6; >=11.0.8 fixes GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75.
+  minimatch: ^11.0.8
+  # eslint (via eslint-plugin-sonarjs) resolves cross-spawn <7.1.0; >=7.1.0 fixes GHSA-ghv9-86vm-4v8m.
+  cross-spawn: ^7.1.0
