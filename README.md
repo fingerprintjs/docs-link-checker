@@ -1,7 +1,7 @@
 # Docs link checker
 
 > [!WARNING]
-> Note: Despite being public, this repository isn’t part of the Fingerprint product. It's an internal tool, shared "as-is" without any support guarantees from Fingerprint. Issue reports and pull requests are welcome, but responses are best-effort.
+> Despite being public, this repository isn't part of the Fingerprint product. It's an internal tool built primarily for our own use and shared "as-is" without support guarantees. We don't have the capacity to review community pull requests, but bug reports and change requests via Issues are welcome (responses are best-effort).
 
 Most link checkers only do fetch requests and look at the HTTP status.
 
